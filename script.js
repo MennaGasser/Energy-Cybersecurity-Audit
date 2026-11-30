@@ -1,4 +1,4 @@
-script.js: const auditItems = [
+const auditItems = [
    
     {
         id: 1,
@@ -412,7 +412,9 @@ script.js: const auditItems = [
     }
 ];
 
-
+// ==========================================
+// ARABIC TRANSLATIONS
+// ==========================================
 
 const arabicDomains = {
     "Access Control & Identity Management": "التحكم في الوصول وإدارة الهوية",
@@ -425,7 +427,8 @@ const arabicDomains = {
     "Physical Security": "الأمن المادي"
 };
 
-
+// Each entry: title, question, actions, justification.
+// Technical standards are intentionally kept in English.
 
 const arabicItems = {
 1: [
@@ -646,6 +649,9 @@ const arabicItems = {
 ]
 };
 
+// ==========================================
+// LANGUAGE SETTINGS
+// ==========================================
 
 const translations = {
     en: {
@@ -715,7 +721,9 @@ const translations = {
     }
 };
 
-
+// ==========================================
+// DASHBOARD INITIALIZATION
+// ==========================================
 
 const savedLanguage = localStorage.getItem("auditLanguage") || "en";
 
@@ -794,7 +802,9 @@ const checklist = document.getElementById("checklist");
 
 const domains = [...new Set(auditItems.map(item => item.domain))];
 
-
+// ==========================================
+// LANGUAGE CHANGE
+// ==========================================
 
 function changeLanguage(language) {
     currentLanguage = language;
@@ -826,7 +836,9 @@ document.getElementById("arabic-btn").addEventListener("click", () => {
     changeLanguage("ar");
 });
 
-
+// ==========================================
+// TRANSLATION HELPERS
+// ==========================================
 
 function getDomain(domain) {
     return currentLanguage === "ar"
@@ -874,7 +886,9 @@ function getUrgency(urgency) {
     return labels[urgency] || urgency;
 }
 
-
+// ==========================================
+// RENDER DASHBOARD
+// ==========================================
 
 function renderDashboard() {
     const t = translations[currentLanguage];
@@ -902,7 +916,8 @@ function renderDashboard() {
     document.getElementById("checklist-heading").textContent = t.checklist;
     document.getElementById("footer-text").textContent = t.footer;
 
-  
+    // Rebuild domain options while retaining the selected domain.
+
     domainFilter.innerHTML = "";
 
     const allOption = document.createElement("option");
@@ -919,7 +934,7 @@ function renderDashboard() {
 
     domainFilter.value = selectedDomain;
 
-
+    // Rebuild risk options.
 
     riskFilter.innerHTML = "";
 
@@ -945,7 +960,9 @@ function renderDashboard() {
     renderChecklist();
 }
 
-
+// ==========================================
+// UPDATE DASHBOARD STATISTICS
+// ==========================================
 
 function updateDashboard() {
     const total = auditItems.length;
@@ -978,7 +995,9 @@ function updateDashboard() {
         (currentLanguage === "ar" ? "مكتمل" : "completed");
 }
 
-
+// ==========================================
+// RENDER CHECKLIST
+// ==========================================
 
 function renderChecklist() {
     const t = translations[currentLanguage];
@@ -1063,6 +1082,9 @@ function renderChecklist() {
     updateDashboard();
 }
 
+// ==========================================
+// SAVE COMPLETED ITEMS
+// ==========================================
 
 checklist.addEventListener("change", event => {
     if (!event.target.classList.contains("completion-checkbox")) {
@@ -1089,7 +1111,9 @@ checklist.addEventListener("change", event => {
     renderChecklist();
 });
 
-
+// ==========================================
+// FILTERS
+// ==========================================
 
 domainFilter.addEventListener("change", event => {
     selectedDomain = event.target.value;
@@ -1112,6 +1136,8 @@ document.getElementById("hide-button").addEventListener("click", () => {
     renderChecklist();
 });
 
+// ==========================================
+// START WEBSITE
+// ==========================================
 
-renderDashboard();
 changeLanguage(currentLanguage);
