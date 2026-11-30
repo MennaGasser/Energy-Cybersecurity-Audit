@@ -247,3 +247,19 @@ body[dir="rtl"] .filters {
         width: 100%;
     }
 }
+
+/* Make sure the checklist is visible */
+#dashboard-content {
+    display: block;
+    width: 100%;
+}
+
+/* Ensure language buttons remain clickable */
+.language-switch {
+    position: relative;
+    z-index: 10;
+}
+
+.language-btn {
+    pointer-events: auto;
+}
