@@ -1,22 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Global Energy Solutions Cybersecurity Audit Dashboard">
     <title>Energy Cybersecurity Audit</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <header>
-        <h1>Global Energy Solutions</h1>
-        <p>Cybersecurity Audit Checklist</p>
+        <div class="language-switch">
+            <button id="english-btn" class="language-btn active" type="button">
+                English
+            </button>
+            <button id="arabic-btn" class="language-btn" type="button">
+                العربية
+            </button>
+        </div>
+
+        <h1 id="company-name">Global Energy Solutions</h1>
+        <p id="header-subtitle">Cybersecurity Audit Checklist</p>
     </header>
 
     <main>
-        <h2>Welcome to our Audit Dashboard</h2>
-        <p>Evaluating Cybersecurity controls and identify security gaps.</p>
+        <h2 id="welcome-title">Welcome to our Audit Dashboard</h2>
+        <p id="welcome-description">
+            Evaluating Cybersecurity controls and identifying security gaps.
+        </p>
+
+        <div id="dashboard-content"></div>
     </main>
+
+    <footer>
+        <p id="footer-text">Global Energy Solutions | Cybersecurity Audit</p>
+    </footer>
 
     <script src="script.js"></script>
 </body>
