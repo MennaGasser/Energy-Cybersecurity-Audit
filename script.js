@@ -1,4 +1,4 @@
-const auditItems = [
+script.js: const auditItems = [
    
     {
         id: 1,
@@ -413,73 +413,377 @@ const auditItems = [
 ];
 
 
-const savedItems = JSON.parse(
-    localStorage.getItem("completedAuditItems") || "[]"
-);
 
-const validIds = new Set(auditItems.map(item => item.id));
+const arabicDomains = {
+    "Access Control & Identity Management": "التحكم في الوصول وإدارة الهوية",
+    "Network & Infrastructure Security": "أمن الشبكات والبنية التحتية",
+    "ICS / OT Security": "أمن أنظمة التحكم الصناعية والتكنولوجيا التشغيلية",
+    "Asset & Vulnerability Management": "إدارة الأصول والثغرات الأمنية",
+    "Incident Response & Business Continuity": "الاستجابة للحوادث واستمرارية الأعمال",
+    "Data Protection & Encryption": "حماية البيانات والتشفير",
+    "Vendor & Supply Chain Risk": "مخاطر الموردين وسلسلة التوريد",
+    "Physical Security": "الأمن المادي"
+};
 
-const completedItems = new Set(
-    savedItems.filter(id => validIds.has(Number(id))).map(Number)
-);
 
+
+const arabicItems = {
+1: [
+"المصادقة متعددة العوامل",
+"هل يتم فرض المصادقة متعددة العوامل عند الوصول عن بُعد وعند استخدام الحسابات ذات الصلاحيات المرتفعة؟",
+"مراجعة سياسات المصادقة، وفحص إعدادات المصادقة متعددة العوامل، واختبار الوصول عن بُعد وحسابات المسؤولين.",
+"يجب ألا تكون كلمة المرور المخترقة وحدها كافية للوصول إلى أنظمة الشركة الحيوية."
+],
+2: [
+"تخصيص هوية فريدة لكل مستخدم",
+"هل يستخدم كل موظف ومتعاقد حساباً خاصاً به عند الوصول إلى أنظمة الشركة؟",
+"مراجعة قوائم حسابات المستخدمين، وتحديد الحسابات المشتركة، والتحقق من إمكانية تتبع أنشطة المستخدمين إلى هوياتهم الفردية.",
+"تجعل الحسابات المشتركة من الصعب تحديد الشخص المسؤول عن الأنشطة غير المصرح بها."
+],
+3: [
+"التحكم في الوصول القائم على الأدوار",
+"هل يتم تحديد صلاحيات المستخدمين وفقاً لمسؤولياتهم الوظيفية ومبدأ الحد الأدنى من الصلاحيات؟",
+"مراجعة الأدوار والصلاحيات، ومقارنتها بالمسؤوليات الوظيفية، وتحديد صلاحيات الوصول الزائدة.",
+"تزيد الصلاحيات المفرطة من احتمالية الوصول غير المصرح به أو إجراء تغييرات غير مقصودة."
+],
+4: [
+"مراجعة صلاحيات الوصول وإلغاء الحسابات",
+"هل تتم مراجعة صلاحيات الوصول بانتظام وإلغاؤها عند مغادرة الموظفين أو تغيير وظائفهم؟",
+"فحص سجلات مراجعة الصلاحيات، ومراجعة عينات من حسابات الموظفين السابقين، والتحقق من إزالة الحسابات والصلاحيات القديمة في الوقت المناسب.",
+"قد يحتفظ الموظفون السابقون أو المستخدمون ذوو الصلاحيات القديمة بإمكانية الوصول غير المصرح به إلى أنظمة الشركة."
+],
+5: [
+"تقسيم الشبكات",
+"هل يتم فصل شبكات تكنولوجيا المعلومات المؤسسية عن شبكات التكنولوجيا التشغيلية ومناطق الشبكات الحساسة الأخرى بشكل مناسب؟",
+"مراجعة مخططات الشبكات، وفحص إعدادات VLAN وجدران الحماية، والتحقق من الفصل بين بيئات IT وOT.",
+"قد يسمح ضعف تقسيم الشبكات بانتقال الهجمات من أنظمة الشركة إلى البيئات الصناعية الحيوية."
+],
+6: [
+"قواعد جدران الحماية وتصفية حركة الشبكة",
+"هل تم إعداد جدران الحماية للسماح باتصالات الشبكة المصرح بها فقط؟",
+"فحص قواعد جدران الحماية، وتحديد المنافذ المفتوحة غير الضرورية، ومراجعة قيود الوصول، والتحقق من المراجعة الدورية للقواعد.",
+"قد تؤدي حركة الشبكة غير المقيدة إلى تعريض البنية التحتية الحيوية لاتصالات غير مصرح بها."
+],
+7: [
+"تأمين خدمات الشبكة",
+"هل يتم إعداد خدمات الشبكة ومراقبتها وفقاً لمتطلبات الأمن المعتمدة؟",
+"مراجعة إعدادات خدمات الشبكة، وفحص متطلبات أمن مزودي الخدمات، والتحقق من تعطيل الخدمات غير الآمنة.",
+"قد توفر خدمات الشبكة غير الآمنة فرصاً للمهاجمين للوصول إلى أنظمة الشركة."
+],
+8: [
+"أمن الشبكات اللاسلكية",
+"هل يتم تأمين الشبكات اللاسلكية وفصلها عن شبكات الشركة والشبكات الصناعية الحساسة؟",
+"فحص إعدادات نقاط الوصول اللاسلكية، والتحقق من استخدام المصادقة والتشفير القويين، وتحديد الأجهزة اللاسلكية غير المصرح بها.",
+"قد توفر الاتصالات اللاسلكية غير الآمنة نقطة دخول إلى الشبكات الداخلية."
+],
+9: [
+"التصريح بالوصول إلى الأنظمة الصناعية",
+"هل يقتصر الوصول إلى أنظمة التحكم الصناعية على المستخدمين المصرح لهم وفقاً لقواعد الوصول المعتمدة؟",
+"مراجعة صلاحيات SCADA وPLC ومحطات العمل الهندسية، وفحص سياسات الوصول، واختبار منع المستخدمين غير المصرح لهم.",
+"قد تؤدي التغييرات غير المصرح بها في أنظمة التحكم الصناعية إلى تعطيل توليد الكهرباء أو توزيعها."
+],
+10: [
+"سلامة الاتصالات الآمنة",
+"هل تتم حماية الاتصالات بين مكونات أنظمة التحكم الصناعية من التعديل غير المصرح به؟",
+"مراجعة بروتوكولات اتصالات OT، وفحص آليات حماية سلامة البيانات، والتحقق من حماية الاتصالات بين الأجهزة الحيوية.",
+"قد تتسبب رسائل التحكم التي تم التلاعب بها في تشغيل المعدات الصناعية بطريقة غير صحيحة."
+],
+11: [
+"الحماية من الأكواد والبرمجيات الضارة",
+"هل يتم تطبيق وسائل حماية مناسبة لمنع البرمجيات الضارة من التأثير على أنظمة التحكم الصناعية؟",
+"مراجعة إجراءات الحماية من البرمجيات الضارة في OT، وفحص إجراءات استخدام وسائط التخزين القابلة للإزالة، والتحقق من ملاءمة أدوات الأمن للبيئات التشغيلية.",
+"قد تؤدي الإصابة بالبرمجيات الضارة إلى تعطيل العمليات الصناعية والتأثير على استمرارية خدمات الكهرباء."
+],
+12: [
+"حماية مناطق شبكات التكنولوجيا التشغيلية",
+"هل تتم حماية الحدود بين مناطق الشبكات الصناعية من الاتصالات غير المصرح بها؟",
+"مراجعة مخططات المناطق وقنوات الاتصال، وفحص جدران الحماية عند الحدود، والتحقق من أن الاتصالات بين المناطق مصرح بها صراحةً.",
+"قد تسمح الحدود الضعيفة بانتقال التهديدات بين الأنظمة الصناعية والتأثير على العمليات الحيوية."
+],
+13: [
+"جرد الأصول المادية والبرمجية",
+"هل تحتفظ المؤسسة بسجل محدث للأجهزة والبرمجيات والأصول التكنولوجية المهمة؟",
+"مراجعة سجلات الأصول، ومقارنتها بنتائج اكتشاف الأجهزة على الشبكة، وتحديد الأصول التي لا يوجد لها مالك محدد.",
+"قد تحتوي الأصول غير المعروفة أو غير المسجلة على ثغرات أمنية لا تستطيع المؤسسة إدارتها بشكل صحيح."
+],
+14: [
+"تحديد الثغرات الأمنية وتقييمها",
+"هل يتم تحديد الثغرات التقنية وتقييمها وترتيب أولويات معالجتها وفقاً لمستوى المخاطر بانتظام؟",
+"مراجعة تقارير تقييم الثغرات، وفحص تصنيفات المخاطر، والتحقق من تعيين مسؤولين عن معالجة الثغرات الحرجة.",
+"قد يتم استغلال الثغرات غير المكتشفة للوصول إلى أنظمة الشركة المهمة."
+],
+15: [
+"إدارة التحديثات الأمنية",
+"هل يتم تقييم التحديثات الأمنية وتطبيقها خلال فترات زمنية محددة؟",
+"مراجعة سجلات إدارة التحديثات، ومقارنة الإصدارات المثبتة بالتحديثات المعتمدة، وفحص الاستثناءات الموثقة. وبالنسبة لأنظمة OT، يجب التأكد من اختبار التحديثات والموافقة عليها قبل تطبيقها.",
+"قد تظل الأنظمة التي لم يتم تحديثها معرضة لثغرات معروفة. كما قد يؤدي تطبيق تحديثات غير مخطط لها على أنظمة OT إلى مخاطر تشغيلية."
+],
+16: [
+"إعدادات الأنظمة الآمنة",
+"هل توجد معايير لإعدادات الأمان ويتم الحفاظ عليها للخوادم ومحطات العمل وأجهزة الشبكة والأنظمة الصناعية؟",
+"مراجعة معايير الإعدادات الأساسية، وفحص إعدادات عينات من الأنظمة، وتحديد الخدمات غير الضرورية والحسابات الافتراضية والإعدادات غير الآمنة.",
+"قد تؤدي الإعدادات غير الصحيحة إلى إنشاء نقاط ضعف يمكن للمهاجمين استغلالها."
+],
+17: [
+"خطة الاستجابة لحوادث الأمن السيبراني",
+"هل تحتفظ المؤسسة بخطة موثقة للاستجابة لحوادث الأمن السيبراني؟",
+"مراجعة خطة الاستجابة للحوادث، والتحقق من تحديد المسؤوليات، وفحص توثيق إجراءات التصعيد.",
+"قد لا يعرف الموظفون كيفية التعامل مع الهجمات الإلكترونية أو الاضطرابات التشغيلية في غياب خطة استجابة واضحة."
+],
+18: [
+"اكتشاف الحوادث والإبلاغ عنها",
+"هل يتم اكتشاف الحوادث السيبرانية المشتبه بها والإبلاغ عنها وتقييمها وتصعيدها وفقاً لإجراءات محددة؟",
+"مراجعة سجلات الحوادث، وفحص قنوات الإبلاغ، والتحقق من تقييم الحوادث وتصعيدها وفقاً لدرجة خطورتها.",
+"قد يسمح التأخر في اكتشاف الحوادث والإبلاغ عنها للهجمات الإلكترونية بالتسبب في أضرار أكبر."
+],
+19: [
+"اختبار النسخ الاحتياطي واستعادة البيانات",
+"هل يتم إجراء نسخ احتياطية للأنظمة والبيانات الحيوية بانتظام، وهل يتم اختبار إجراءات استعادتها؟",
+"فحص جداول النسخ الاحتياطي، ومراجعة وسائل حماية النسخ، وفحص الأدلة على اختبارات استعادة الأنظمة الحيوية.",
+"قد تؤدي النسخ الاحتياطية غير الصالحة أو غير المتاحة إلى منع المؤسسة من التعافي بعد هجمات الفدية أو أعطال الأنظمة."
+],
+20: [
+"جاهزية تكنولوجيا المعلومات والاتصالات لاستمرارية الأعمال",
+"هل أنظمة تكنولوجيا المعلومات والاتصالات جاهزة لتلبية متطلبات استمرارية أعمال المؤسسة؟",
+"مراجعة خطط استمرارية الأعمال، والتحقق من أهداف التعافي للأنظمة الحيوية، وفحص الأدلة على إجراء تمارين الاستمرارية.",
+"قد يؤثر عدم الاستعداد لتعطل الأنظمة التكنولوجية الحيوية على خدمات الكهرباء والعمليات التجارية."
+],
+21: [
+"تشفير البيانات الحساسة",
+"هل تتم حماية معلومات الشركة والمعلومات التشغيلية الحساسة باستخدام وسائل تشفير مناسبة؟",
+"مراجعة سياسات التشفير، وفحص إعداداته، والتحقق من حماية المعلومات الحساسة أثناء التخزين والنقل.",
+"يساعد التشفير على منع الأطراف غير المصرح لها من قراءة المعلومات الحساسة في حال تعرضها للكشف أو الاعتراض."
+],
+22: [
+"منع تسرب البيانات",
+"هل توجد إجراءات لاكتشاف ومنع الإفصاح عن المعلومات الحساسة أو نقلها دون تصريح؟",
+"مراجعة سياسات منع تسرب البيانات، وفحص قواعد المراقبة، والتحقق من ضوابط البريد الإلكتروني ووسائط التخزين ونقل الملفات.",
+"قد تؤدي عمليات نقل البيانات غير الخاضعة للرقابة إلى كشف معلومات تجارية سرية وتفاصيل تشغيلية حساسة."
+],
+23: [
+"الحذف الآمن للبيانات",
+"هل يتم حذف المعلومات بشكل آمن عند عدم الحاجة إليها أو عند إعادة استخدام معدات التخزين أو التخلص منها؟",
+"مراجعة إجراءات حذف البيانات، وفحص سجلات التخلص من الأجهزة، والتحقق من تطهير وسائط التخزين قبل إعادة استخدامها أو التخلص منها.",
+"قد يسمح الحذف غير السليم باستعادة المعلومات الحساسة من الأجهزة أو وسائط التخزين القديمة."
+],
+24: [
+"إدارة مفاتيح التشفير",
+"هل يتم إنشاء مفاتيح التشفير وتخزينها والوصول إليها وتغييرها وإلغاؤها بشكل آمن؟",
+"مراجعة إجراءات إدارة المفاتيح، وفحص وسائل حماية تخزينها، والتحقق من تقييد الوصول إلى مفاتيح التشفير.",
+"قد تسمح مفاتيح التشفير المخترقة للأطراف غير المصرح لها بالوصول إلى المعلومات المحمية."
+],
+25: [
+"تقييم أمن الموردين",
+"هل يتم تقييم المخاطر المتعلقة بالأمن السيبراني لدى الموردين قبل الموافقة على تقديم منتجاتهم أو خدماتهم؟",
+"مراجعة سجلات تقييم الموردين، وفحص استبيانات الأمن، والتحقق من إجراء تقييمات مناسبة للموردين الحيويين.",
+"قد يؤدي ضعف الممارسات الأمنية لدى أحد الموردين إلى إدخال مخاطر إلى أنظمة الشركة وعملياتها."
+],
+26: [
+"متطلبات الأمن في اتفاقيات الموردين",
+"هل تتضمن عقود الموردين متطلبات ومسؤوليات مناسبة للأمن السيبراني؟",
+"مراجعة عقود مختارة مع الموردين، والتحقق من وجود متطلبات السرية والإبلاغ عن الحوادث وقيود الوصول والمسؤوليات الأمنية.",
+"قد لا يتحمل الموردون مسؤولية حماية معلومات الشركة وأنظمتها دون وجود متطلبات تعاقدية واضحة."
+],
+27: [
+"أمن سلسلة توريد تكنولوجيا المعلومات والاتصالات",
+"هل يتم تحديد وإدارة مخاطر الأمن السيبراني المرتبطة بمنتجات وخدمات تكنولوجيا المعلومات والاتصالات وموردي التكنولوجيا؟",
+"مراجعة تقييمات مخاطر سلسلة التوريد، وفحص المتطلبات الأمنية لمزودي التكنولوجيا الحيوية، ومراجعة كيفية تسجيل المخاطر المرتبطة بالموردين.",
+"قد تؤدي البرمجيات أو الأجهزة أو خدمات الموردين المخترقة إلى إدخال ثغرات أمنية في البنية التحتية الحيوية."
+],
+28: [
+"مراقبة أمن الموردين",
+"هل تتم مراقبة الممارسات الأمنية للموردين والتغييرات في خدماتهم ومراجعتها بانتظام؟",
+"مراجعة تقارير أداء الموردين، وفحص جداول إعادة التقييم، والتحقق من تقييم تأثير التغييرات المهمة لدى الموردين على الأمن.",
+"قد تتغير مستويات أمن الموردين بمرور الوقت، ولذلك لا يكفي إجراء تقييم أولي فقط."
+],
+29: [
+"المحيط الأمني المادي",
+"هل تم إنشاء حدود أمنية لحماية المنشآت الحساسة وغرف الخوادم ومواقع توليد الطاقة؟",
+"فحص حدود المنشآت، ومراجعة مخططات الأمن المادي، والتحقق من وجود حواجز مناسبة ونقاط دخول مقيدة للمناطق الحساسة.",
+"قد يؤدي الوصول المادي غير المصرح به إلى تعريض المعدات الحيوية للخطر والتدخل المباشر في العمليات."
+],
+30: [
+"ضوابط الدخول المادي",
+"هل يقتصر الوصول المادي إلى المناطق المقيدة على الأشخاص المصرح لهم؟",
+"مراجعة سجلات بطاقات الدخول، وفحص إجراءات الزوار، والتحقق من تقييد الدخول إلى غرف الخوادم وغرف التحكم.",
+"قد يؤدي الدخول غير المصرح به إلى المنشآت الحساسة إلى إتلاف المعدات أو سرقتها أو تعطيل العمليات."
+],
+31: [
+"مراقبة الأمن المادي",
+"هل تتم مراقبة المنشآت الحساسة لاكتشاف محاولات الوصول المادي غير المصرح بها؟",
+"فحص تغطية كاميرات المراقبة، ومراجعة أنظمة الإنذار، والتحقق من الاحتفاظ بسجلات المراقبة ومراجعتها.",
+"قد يؤدي ضعف المراقبة إلى عدم اكتشاف الأنشطة المادية غير المصرح بها."
+],
+32: [
+"حماية المرافق والخدمات المساندة",
+"هل تتم حماية المنشآت الحيوية من الأعطال أو الانقطاعات المتعلقة بالطاقة والتبريد والخدمات المساندة الأخرى؟",
+"فحص وحدات UPS وترتيبات الطاقة الاحتياطية، ومراجعة صيانة أنظمة التبريد، والتحقق من إصدار تنبيهات مناسبة عند تعطل الخدمات المساندة.",
+"قد تؤدي أعطال الخدمات المساندة إلى انقطاع عمل معدات تكنولوجيا المعلومات الحيوية والتأثير على توافر الأنظمة التشغيلية."
+],
+33: [
+"إدارة الحسابات ذات الصلاحيات المرتفعة",
+"هل تقتصر الحسابات ذات الصلاحيات المرتفعة على الأشخاص المصرح لهم، وهل تتم مراقبتها ومراجعتها بانتظام؟",
+"مراجعة قوائم حسابات المسؤولين والحسابات ذات الصلاحيات المرتفعة، والتحقق من الموافقة على الصلاحيات الإضافية وقصرها على الأشخاص اللازمين، وفحص سجلات الأنشطة، والتحقق من تعطيل الحسابات غير المستخدمة.",
+"قد تمنح الحسابات ذات الصلاحيات المرتفعة المخترقة أو التي أسيء استخدامها المهاجمين سيطرة واسعة على أنظمة الشركة والبنية التحتية الصناعية الحيوية."
+],
+34: [
+"تأمين الوصول عن بُعد إلى الأنظمة الصناعية",
+"هل يتم تقييد الوصول عن بُعد إلى أنظمة التحكم الصناعية وتأمين المصادقة عليه ومراقبته وإنهاؤه عند عدم الحاجة إليه؟",
+"مراجعة سياسات الوصول عن بُعد، وفحص إعدادات VPN والخوادم الوسيطة، والتحقق من المصادقة والتصريح المناسبين، ومراجعة سجلات الجلسات، والتأكد من إنهاء الجلسات غير النشطة أو غير المصرح بها.",
+"قد يسمح الوصول عن بُعد غير الخاضع للرقابة للمهاجمين أو الأطراف الخارجية غير المصرح لها بالوصول إلى أنظمة التحكم الصناعية وتعطيل عمليات الكهرباء."
+],
+35: [
+"تسجيل الأحداث الأمنية والمراقبة المستمرة",
+"هل يتم تسجيل الأنشطة ذات الصلة بالأمن داخل أنظمة التحكم الصناعية ومراقبتها ومراجعتها لاكتشاف الأنشطة المشبوهة أو غير المصرح بها؟",
+"فحص سجلات SCADA والخوادم وجدران الحماية وأجهزة الشبكة، والتحقق من تسجيل الأحداث الأمنية وأنشطة المسؤولين، ومراجعة إعدادات المراقبة والتنبيهات والتحقيق في الأنشطة المشبوهة.",
+"قد يؤدي عدم كفاية التسجيل والمراقبة إلى بقاء الوصول غير المصرح به أو الأنشطة الضارة أو التغييرات على الأنظمة الصناعية دون اكتشاف."
+],
+36: [
+"إدارة إعدادات أنظمة OT والتغييرات",
+"هل تتم مراجعة التغييرات على إعدادات الأنظمة الصناعية واعتمادها وتوثيقها واختبارها قبل تنفيذها؟",
+"مراجعة إجراءات إدارة التغييرات في OT، وفحص طلبات التغيير المعتمدة، ومقارنة إعدادات PLC وSCADA وأجهزة الشبكة بالمعايير المعتمدة، والتحقق من اختبار التغييرات وتوثيقها وتوفير إجراءات التراجع عنها قبل التنفيذ.",
+"قد تؤدي التغييرات غير المصرح بها أو المنفذة بشكل غير صحيح إلى ثغرات أمنية أو تعطيل العمليات الصناعية أو التأثير على موثوقية خدمات الكهرباء."
+]
+};
+
+
+const translations = {
+    en: {
+        welcome: "Welcome to our Audit Dashboard",
+        description: "Evaluating Cybersecurity controls and identifying security gaps.",
+        dashboard: "Cybersecurity Audit Dashboard",
+        dashboardDescription: "Monitor security controls, identify gaps, and prioritize remediation for Global Energy Solutions.",
+        total: "Total Controls",
+        completed: "Completed",
+        outstanding: "Outstanding",
+        highRisk: "High-Risk Gaps",
+        progress: "Overall Progress",
+        filters: "All Domains",
+        allRisks: "All Risk Levels",
+        high: "High Risk",
+        medium: "Medium Risk",
+        low: "Low Risk",
+        hideOn: "Hide Completed: ON",
+        hideOff: "Hide Completed: OFF",
+        checklist: "Audit Checklist",
+        standard: "Standard & Control:",
+        question: "Audit Question:",
+        actions: "Associated Action Items:",
+        risk: "Risk / Severity:",
+        urgency: "Urgency:",
+        justification: "Justification:",
+        mark: "Mark as completed",
+        noItems: "No checklist items match these filters.",
+        immediate: "Immediate",
+        oneTwoWeeks: "1–2 Weeks",
+        oneTwoMonths: "1–2 Months",
+        oneThreeMonths: "1–3 Months",
+        footer: "Global Energy Solutions | Cybersecurity Audit"
+    },
+
+    ar: {
+        welcome: "مرحباً بكم في لوحة تدقيق الأمن السيبراني",
+        description: "تقييم ضوابط الأمن السيبراني وتحديد الثغرات الأمنية.",
+        dashboard: "لوحة تدقيق الأمن السيبراني",
+        dashboardDescription: "مراقبة الضوابط الأمنية وتحديد الثغرات وترتيب أولويات المعالجة لشركة Global Energy Solutions.",
+        total: "إجمالي الضوابط",
+        completed: "مكتمل",
+        outstanding: "غير مكتمل",
+        highRisk: "الثغرات عالية الخطورة",
+        progress: "مستوى التقدم الإجمالي",
+        filters: "جميع المجالات",
+        allRisks: "جميع مستويات المخاطر",
+        high: "مخاطر عالية",
+        medium: "مخاطر متوسطة",
+        low: "مخاطر منخفضة",
+        hideOn: "إخفاء المكتمل: مفعّل",
+        hideOff: "إخفاء المكتمل: غير مفعّل",
+        checklist: "قائمة التدقيق",
+        standard: "المعيار والضابط:",
+        question: "سؤال التدقيق:",
+        actions: "إجراءات التدقيق المطلوبة:",
+        risk: "المخاطر / درجة الخطورة:",
+        urgency: "الأولوية الزمنية:",
+        justification: "المبرر:",
+        mark: "تحديد كمكتمل",
+        noItems: "لا توجد عناصر تطابق خيارات التصفية المحددة.",
+        immediate: "فوري",
+        oneTwoWeeks: "أسبوع إلى أسبوعين",
+        oneTwoMonths: "شهر إلى شهرين",
+        oneThreeMonths: "شهر إلى ثلاثة أشهر",
+        footer: "Global Energy Solutions | تدقيق الأمن السيبراني"
+    }
+};
+
+
+
+const savedLanguage = localStorage.getItem("auditLanguage") || "en";
+
+let currentLanguage = savedLanguage === "ar" ? "ar" : "en";
 let hideCompleted = false;
 let selectedDomain = "All";
 let selectedRisk = "All";
 
+function getCompletedItems() {
+    const key = currentLanguage === "ar"
+        ? "completedAuditItems_ar"
+        : "completedAuditItems";
+
+    const saved = JSON.parse(localStorage.getItem(key) || "[]");
+    const validIds = new Set(auditItems.map(item => item.id));
+
+    return new Set(
+        saved.filter(id => validIds.has(Number(id))).map(Number)
+    );
+}
+
+let completedItems = getCompletedItems();
 
 const main = document.querySelector("main");
 
 main.innerHTML = `
-    <h2>Cybersecurity Audit Dashboard</h2>
-    <p>Monitor security controls, identify gaps, and prioritize remediation for Global Energy Solutions.</p>
+    <h2 id="dashboard-heading"></h2>
+    <p id="dashboard-description"></p>
 
     <section class="dashboard">
         <div class="stat-card">
-            <h3>Total Controls</h3>
+            <h3 id="total-label"></h3>
             <p id="total-count">0</p>
         </div>
 
         <div class="stat-card">
-            <h3>Completed</h3>
+            <h3 id="completed-label"></h3>
             <p id="completed-count">0</p>
         </div>
 
         <div class="stat-card">
-            <h3>Outstanding</h3>
+            <h3 id="outstanding-label"></h3>
             <p id="outstanding-count">0</p>
         </div>
 
         <div class="stat-card">
-            <h3>High-Risk Gaps</h3>
+            <h3 id="high-risk-label"></h3>
             <p id="high-risk-count">0</p>
         </div>
     </section>
 
-    <h3>Overall Progress</h3>
+    <h3 id="progress-heading"></h3>
 
     <div class="progress-container">
         <div id="progress-bar"></div>
     </div>
 
-    <p id="progress-text">0% completed</p>
+    <p id="progress-text">0%</p>
 
     <section class="filters">
-        <select id="domain-filter">
-            <option value="All">All Domains</option>
-        </select>
+        <select id="domain-filter"></select>
 
-        <select id="risk-filter">
-            <option value="All">All Risk Levels</option>
-            <option value="High">High Risk</option>
-            <option value="Medium">Medium Risk</option>
-            <option value="Low">Low Risk</option>
-        </select>
+        <select id="risk-filter"></select>
 
-        <button id="hide-button">Hide Completed: OFF</button>
+        <button id="hide-button" type="button"></button>
     </section>
 
-    <h2>Audit Checklist</h2>
+    <h2 id="checklist-heading"></h2>
 
     <div id="checklist"></div>
 `;
@@ -490,12 +794,157 @@ const checklist = document.getElementById("checklist");
 
 const domains = [...new Set(auditItems.map(item => item.domain))];
 
-domains.forEach(domain => {
-    const option = document.createElement("option");
-    option.value = domain;
-    option.textContent = domain;
-    domainFilter.appendChild(option);
+
+
+function changeLanguage(language) {
+    currentLanguage = language;
+
+    localStorage.setItem("auditLanguage", language);
+
+    completedItems = getCompletedItems();
+
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.body.dir = language === "ar" ? "rtl" : "ltr";
+
+    document.getElementById("english-btn").classList.toggle(
+        "active", language === "en"
+    );
+
+    document.getElementById("arabic-btn").classList.toggle(
+        "active", language === "ar"
+    );
+
+    renderDashboard();
+}
+
+document.getElementById("english-btn").addEventListener("click", () => {
+    changeLanguage("en");
 });
+
+document.getElementById("arabic-btn").addEventListener("click", () => {
+    changeLanguage("ar");
+});
+
+
+
+function getDomain(domain) {
+    return currentLanguage === "ar"
+        ? arabicDomains[domain] || domain
+        : domain;
+}
+
+function getItemText(item, index) {
+    if (currentLanguage === "ar" && arabicItems[item.id]) {
+        return arabicItems[item.id][index];
+    }
+
+    return [
+        item.title,
+        item.question,
+        item.actions,
+        item.justification
+    ][index];
+}
+
+function getRisk(risk) {
+    if (currentLanguage === "en") return risk;
+
+    const labels = {
+        High: "مرتفع",
+        Medium: "متوسط",
+        Low: "منخفض"
+    };
+
+    return labels[risk] || risk;
+}
+
+function getUrgency(urgency) {
+    if (currentLanguage === "en") return urgency;
+
+    const t = translations.ar;
+
+    const labels = {
+        "Immediate": t.immediate,
+        "1–2 Weeks": t.oneTwoWeeks,
+        "1–2 Months": t.oneTwoMonths,
+        "1–3 Months": t.oneThreeMonths
+    };
+
+    return labels[urgency] || urgency;
+}
+
+
+
+function renderDashboard() {
+    const t = translations[currentLanguage];
+
+    document.getElementById("company-name").textContent =
+        "Global Energy Solutions";
+
+    document.getElementById("header-subtitle").textContent =
+        currentLanguage === "ar"
+            ? "قائمة تدقيق الأمن السيبراني"
+            : "Cybersecurity Audit Checklist";
+
+    document.getElementById("welcome-title").textContent = t.welcome;
+    document.getElementById("welcome-description").textContent = t.description;
+
+    document.getElementById("dashboard-heading").textContent = t.dashboard;
+    document.getElementById("dashboard-description").textContent =
+        t.dashboardDescription;
+
+    document.getElementById("total-label").textContent = t.total;
+    document.getElementById("completed-label").textContent = t.completed;
+    document.getElementById("outstanding-label").textContent = t.outstanding;
+    document.getElementById("high-risk-label").textContent = t.highRisk;
+    document.getElementById("progress-heading").textContent = t.progress;
+    document.getElementById("checklist-heading").textContent = t.checklist;
+    document.getElementById("footer-text").textContent = t.footer;
+
+  
+    domainFilter.innerHTML = "";
+
+    const allOption = document.createElement("option");
+    allOption.value = "All";
+    allOption.textContent = t.filters;
+    domainFilter.appendChild(allOption);
+
+    domains.forEach(domain => {
+        const option = document.createElement("option");
+        option.value = domain;
+        option.textContent = getDomain(domain);
+        domainFilter.appendChild(option);
+    });
+
+    domainFilter.value = selectedDomain;
+
+
+
+    riskFilter.innerHTML = "";
+
+    const riskOptions = [
+        ["All", t.allRisks],
+        ["High", t.high],
+        ["Medium", t.medium],
+        ["Low", t.low]
+    ];
+
+    riskOptions.forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        riskFilter.appendChild(option);
+    });
+
+    riskFilter.value = selectedRisk;
+
+    document.getElementById("hide-button").textContent =
+        hideCompleted ? t.hideOn : t.hideOff;
+
+    renderChecklist();
+}
+
 
 
 function updateDashboard() {
@@ -525,11 +974,15 @@ function updateDashboard() {
         percentage + "%";
 
     document.getElementById("progress-text").textContent =
-        percentage + "% completed";
+        percentage + "% " +
+        (currentLanguage === "ar" ? "مكتمل" : "completed");
 }
 
 
+
 function renderChecklist() {
+    const t = translations[currentLanguage];
+
     checklist.innerHTML = "";
 
     const filteredItems = auditItems.filter(item => {
@@ -549,8 +1002,7 @@ function renderChecklist() {
     });
 
     if (filteredItems.length === 0) {
-        checklist.textContent =
-            "No checklist items match these filters.";
+        checklist.textContent = t.noItems;
     }
 
     filteredItems.forEach(item => {
@@ -561,35 +1013,37 @@ function renderChecklist() {
         card.className =
             "audit-item" + (isCompleted ? " completed" : "");
 
+        const riskClass = "risk-" + item.risk.toLowerCase();
+
         card.innerHTML = `
-            <small>${item.domain}</small>
+            <small>${getDomain(item.domain)}</small>
 
-            <h3>${item.id}. ${item.title}</h3>
+            <h3>${item.id}. ${getItemText(item, 0)}</h3>
 
-            <p><strong>Standard & Control:</strong>
+            <p><strong>${t.standard}</strong>
                 ${item.standard}
             </p>
 
-            <p><strong>Audit Question:</strong>
-                ${item.question}
+            <p><strong>${t.question}</strong>
+                ${getItemText(item, 1)}
             </p>
 
-            <p><strong>Associated Action Items:</strong>
-                ${item.actions}
+            <p><strong>${t.actions}</strong>
+                ${getItemText(item, 2)}
             </p>
 
-            <p><strong>Risk / Severity:</strong>
-                <span class="risk-${item.risk.toLowerCase()}">
-                    ${item.risk}
+            <p><strong>${t.risk}</strong>
+                <span class="${riskClass}">
+                    ${getRisk(item.risk)}
                 </span>
             </p>
 
-            <p><strong>Urgency:</strong>
-                ${item.urgency}
+            <p><strong>${t.urgency}</strong>
+                ${getUrgency(item.urgency)}
             </p>
 
-            <p><strong>Justification:</strong>
-                ${item.justification}
+            <p><strong>${t.justification}</strong>
+                ${getItemText(item, 3)}
             </p>
 
             <label>
@@ -599,7 +1053,7 @@ function renderChecklist() {
                     data-id="${item.id}"
                     ${isCompleted ? "checked" : ""}
                 >
-                Mark as completed
+                ${t.mark}
             </label>
         `;
 
@@ -623,8 +1077,12 @@ checklist.addEventListener("change", event => {
         completedItems.delete(id);
     }
 
+    const storageKey = currentLanguage === "ar"
+        ? "completedAuditItems_ar"
+        : "completedAuditItems";
+
     localStorage.setItem(
-        "completedAuditItems",
+        storageKey,
         JSON.stringify([...completedItems])
     );
 
@@ -632,11 +1090,11 @@ checklist.addEventListener("change", event => {
 });
 
 
+
 domainFilter.addEventListener("change", event => {
     selectedDomain = event.target.value;
     renderChecklist();
 });
-
 
 riskFilter.addEventListener("change", event => {
     selectedRisk = event.target.value;
@@ -647,10 +1105,13 @@ document.getElementById("hide-button").addEventListener("click", () => {
     hideCompleted = !hideCompleted;
 
     document.getElementById("hide-button").textContent =
-        `Hide Completed: ${hideCompleted ? "ON" : "OFF"}`;
+        hideCompleted
+            ? translations[currentLanguage].hideOn
+            : translations[currentLanguage].hideOff;
 
     renderChecklist();
 });
 
 
-renderChecklist();
+renderDashboard();
+changeLanguage(currentLanguage);
