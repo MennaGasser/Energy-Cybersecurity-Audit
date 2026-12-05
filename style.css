@@ -1,279 +1,39 @@
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+/* Audit checklist visibility and layout */
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f3f6fa;
-    color: #1e293b;
-    direction: ltr;
-    text-align: left;
-    min-height: 100vh;
-}
-
-header {
-    background: #102a43;
-    color: white;
-    padding: 35px 20px;
-    text-align: center;
-    position: relative;
-}
-
-header h1 {
-    font-size: 30px;
-    margin-bottom: 10px;
-}
-
-header p {
-    color: #cbd5e1;
-}
-
-.language-switch {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    max-width: 1100px;
-    margin: 0 auto 20px;
-    position: relative;
-    z-index: 10;
-}
-
-.language-btn {
-    padding: 9px 17px;
-    border: 1px solid #64748b;
-    border-radius: 7px;
-    background: transparent;
-    color: white;
-    cursor: pointer;
-    pointer-events: auto;
-    font: inherit;
-}
-
-.language-btn:hover,
-.language-btn.active {
-    background: #176b87;
-    border-color: #176b87;
-}
-
-.language-btn:focus-visible,
-button:focus-visible,
-select:focus-visible,
-input:focus-visible {
-    outline: 3px solid #38bdf8;
-    outline-offset: 2px;
-}
-
-main {
-    max-width: 1100px;
-    margin: 35px auto;
-    padding: 20px;
-}
-
-h2 {
-    margin-bottom: 15px;
-    color: #102a43;
-}
-
-#dashboard-description {
-    line-height: 1.6;
-}
-
-.dashboard {
+#checklist {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 18px;
-    margin: 25px 0;
-}
-
-.stat-card {
-    background: white;
-    padding: 22px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-}
-
-.stat-card h3 {
-    font-size: 14px;
-    color: #64748b;
-    margin-bottom: 12px;
-}
-
-.stat-card p {
-    font-size: 28px;
-    font-weight: bold;
-}
-
-.progress-container {
-    background: #dbe4ee;
-    height: 12px;
-    border-radius: 20px;
-    overflow: hidden;
-    margin-top: 12px;
-}
-
-#progress-bar {
-    background: #16a34a;
-    height: 100%;
-    width: 0%;
-    transition: width 0.3s;
-}
-
-#progress-text {
-    margin-top: 8px;
-}
-
-.filters {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin: 25px 0;
-}
-
-select,
-button {
-    padding: 11px 15px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    cursor: pointer;
-    background: white;
-}
-
-.filters button {
-    background: #176b87;
-    color: white;
-    border: none;
-}
-
-.filters button:hover {
-    background: #12536a;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    width: 100%;
+    margin-top: 20px;
 }
 
 .audit-item {
+    display: block;
+    width: 100%;
+    visibility: visible;
     background: white;
     padding: 22px;
-    margin-bottom: 16px;
-    border-radius: 10px;
-    border-left: 5px solid #176b87;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    overflow-wrap: anywhere;
+    margin-bottom: 0;
 }
 
-.audit-item h3 {
-    margin: 12px 0;
+#checklist-heading {
+    display: block;
+    margin-top: 30px;
 }
 
 .audit-item p {
-    margin: 9px 0;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
+    display: block;
+    visibility: visible;
 }
 
 .audit-item label {
     display: block;
-    margin-top: 15px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.completion-checkbox {
-    margin-right: 7px;
-    cursor: pointer;
-}
-
-.risk-high {
-    color: #dc2626;
-    font-weight: bold;
-}
-
-.risk-medium {
-    color: #d97706;
-    font-weight: bold;
-}
-
-.risk-low {
-    color: #15803d;
-    font-weight: bold;
-}
-
-.completed {
-    opacity: 0.65;
-    border-left-color: #16a34a;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #64748b;
-}
-
-.noscript-message {
-    margin-top: 20px;
-    padding: 12px;
-    background: #fff7ed;
-    color: #9a3412;
-    border-radius: 8px;
-}
-
-/* Arabic / right-to-left layout */
-
-body[dir="rtl"] {
-    direction: rtl;
-    text-align: right;
-    font-family: Arial, sans-serif;
-}
-
-body[dir="rtl"] .language-switch {
-    justify-content: flex-start;
-}
-
-body[dir="rtl"] .audit-item {
-    border-left: none;
-    border-right: 5px solid #176b87;
-}
-
-body[dir="rtl"] .audit-item.completed {
-    border-right-color: #16a34a;
-}
-
-body[dir="rtl"] .completion-checkbox {
-    margin-right: 0;
-    margin-left: 7px;
-}
-
-body[dir="rtl"] .progress-container {
-    direction: ltr;
-}
-
-body[dir="rtl"] .filters {
-    justify-content: flex-start;
 }
 
 @media (max-width: 600px) {
-    header h1 {
-        font-size: 23px;
-    }
-
-    main {
-        padding: 14px;
-    }
-
-    .dashboard {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .stat-card {
-        padding: 16px;
-    }
-
-    .filters {
-        flex-direction: column;
-    }
-
-    .filters select,
-    .filters button {
-        width: 100%;
+    #checklist {
+        grid-template-columns: 1fr;
     }
 }
