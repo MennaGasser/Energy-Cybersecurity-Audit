@@ -5,16 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Global Energy Solutions Cybersecurity Audit Dashboard">
     <title>Energy Cybersecurity Audit</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="./style.css?v=3">
+    <script src="./script.js?v=3" defer></script>
 </head>
-<body>
+<body dir="ltr">
 
     <header>
-        <div class="language-switch">
-            <button id="english-btn" class="language-btn active" type="button">
+        <div class="language-switch" aria-label="Choose language">
+            <button id="english-btn" class="language-btn active" type="button" aria-pressed="true">
                 English
             </button>
-            <button id="arabic-btn" class="language-btn" type="button">
+            <button id="arabic-btn" class="language-btn" type="button" aria-pressed="false">
                 العربية
             </button>
         </div>
@@ -28,14 +29,16 @@
         <p id="welcome-description">
             Evaluating Cybersecurity controls and identifying security gaps.
         </p>
-
-        <div id="dashboard-content"></div>
+        <noscript>
+            <p class="noscript-message">
+                Please enable JavaScript to use the cybersecurity audit dashboard.
+            </p>
+        </noscript>
     </main>
 
     <footer>
         <p id="footer-text">Global Energy Solutions | Cybersecurity Audit</p>
     </footer>
 
-    <script src="script.js"></script>
 </body>
 </html>
