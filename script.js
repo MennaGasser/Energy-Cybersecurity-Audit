@@ -1122,5 +1122,21 @@ document.getElementById("hide-button").addEventListener("click", () => {
     renderChecklist();
 });
 
-changeLanguage(currentLanguage);
+// Initialize the dashboard
+try {
+    changeLanguage(currentLanguage);
+
+    console.log("Dashboard initialized successfully.");
+    console.log("Total audit controls:", auditItems.length);
+    console.log("Displayed audit controls:", checklist.children.length);
+
+} catch (error) {
+    console.error("Dashboard initialization failed:", error);
+
+    checklist.innerHTML = `
+        <p style="color: red; padding: 20px;">
+            Dashboard loading error. Please check the browser console.
+        </p>
+    `;
+}
 
